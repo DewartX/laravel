@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\MainController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -13,13 +13,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('main/hello');
-});
+Route::get('/', [MainController::class, 'index']);
+Route::get('/galery/{full_image}', [MainController::class, 'show']);
 
 Route::get('/about', function () {
     return view('main/about');
-});
+})->name('about');
 
 Route::get('/contact', function () {
     $contact = [
@@ -29,4 +28,10 @@ Route::get('/contact', function () {
         'email' => '@mospolytech.ru'
     ];
     return view('main/contact', ['contact' => $contact]);
-});
+})->name('contact');
+
+Route::get('/home', function () {
+    return view('main/home');
+})->name('home');
+
+Route::get('/hello', [MainController::class, 'index'])->name('hello');
