@@ -35,6 +35,9 @@
         <li class="nav-item">
           <a class="nav-link" href="{{ route('hello') }}">Hello</a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ route('signin') }}">Sign In</a>
+        </li>
       </ul>
     </div>
   </div>
