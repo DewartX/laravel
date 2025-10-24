@@ -7,7 +7,12 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     public function run()
-    {
-        \App\Models\Article::factory(10)->create(); // Создаем 10 статей
-    }
+{
+    $this->call([
+        RoleSeeder::class,
+        ModeratorSeeder::class,
+    ]);
+    
+    \App\Models\Article::factory(10)->create();
+}
 }

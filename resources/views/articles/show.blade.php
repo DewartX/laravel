@@ -11,7 +11,9 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="mb-0">{{ $article->title }}</h4>
                         <div>
+                            @can('update', $article)
                             <a href="{{ route('articles.edit', $article->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                            @endcan
                             <a href="{{ route('articles.index') }}" class="btn btn-secondary btn-sm">Back to List</a>
                         </div>
                     </div>

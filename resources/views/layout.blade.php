@@ -33,8 +33,13 @@
           <a class="nav-link" href="{{ route('signin') }}">Sign In</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="{{ route('articles.index') }}">News</a>
-        </li>
+    <a class="nav-link" href="{{ route('articles.index') }}">News</a>
+</li>
+@can('create', App\Models\Article::class)
+<li class="nav-item">
+    <a class="nav-link" href="{{ route('articles.create') }}">Create News</a>
+</li>
+@endcan
         
         <!-- Lab6 Аутентификация -->
     @auth

@@ -3,15 +3,18 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Article;
 
 class ArticleFactory extends Factory
 {
+    protected $model = Article::class;
+
     public function definition()
     {
         return [
-            'title' => $this->faker->sentence(3), // Фейковое предложение
-            'content' => $this->faker->paragraph(3), // Фейковый текст
-            'author' => $this->faker->name(), // Фейковое имя
+            'title' => $this->faker->sentence(3),
+            'content' => $this->faker->paragraph(3),
+            'author' => $this->faker->name(),
         ];
     }
 }

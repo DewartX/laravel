@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Article;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
 
 class ArticleController extends Controller
 {
@@ -22,6 +24,7 @@ class ArticleController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Article::class);
         return view('articles.create');
     }
 
@@ -30,11 +33,11 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
-        // ВАЛИДАЦИЯ при создании
+        $this->authorize('create', Article::class);
+        
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'content' => 'required|string',
-            'author' => 'required|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -43,7 +46,12 @@ class ArticleController extends Controller
                 ->withInput();
         }
 
-        Article::create($request->all());
+        Article::create([
+            'title' => $request->title,
+            'content' => $request->content,
+            'author' => Auth::user()->name,
+        ]);
+
         return redirect()->route('articles.index')
             ->with('success', 'Article created successfully!');
     }
@@ -63,6 +71,7 @@ class ArticleController extends Controller
     public function edit(string $id)
     {
         $article = Article::findOrFail($id);
+        $this->authorize('update', $article);
         return view('articles.edit', compact('article'));
     }
 
@@ -71,7 +80,9 @@ class ArticleController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        // ВАЛИДАЦИЯ при редактировании
+        $article = Article::findOrFail($id);
+        $this->authorize('update', $article);
+        
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'content' => 'required|string',
@@ -84,7 +95,6 @@ class ArticleController extends Controller
                 ->withInput();
         }
 
-        $article = Article::findOrFail($id);
         $article->update($request->all());
         
         return redirect()->route('articles.index')
@@ -97,6 +107,7 @@ class ArticleController extends Controller
     public function destroy(string $id)
     {
         $article = Article::findOrFail($id);
+        $this->authorize('delete', $article);
         $article->delete();
         
         return redirect()->route('articles.index')

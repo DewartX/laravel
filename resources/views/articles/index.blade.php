@@ -6,13 +6,21 @@
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>News Articles</h1>
+        @can('create', App\Models\Article::class)
         <a href="{{ route('articles.create') }}" class="btn btn-primary">Create New Article</a>
+        @endcan
     </div>
 
     <!-- Сообщения об успехе -->
     @if(session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
         </div>
     @endif
 
@@ -27,7 +35,12 @@
             <!-- Кнопки управления -->
             <div class="mt-3">
                 <a href="{{ route('articles.show', $article->id) }}" class="btn btn-info btn-sm">View</a>
+                
+                @can('update', $article)
                 <a href="{{ route('articles.edit', $article->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                @endcan
+                
+                @can('delete', $article)
                 <form action="{{ route('articles.destroy', $article->id) }}" method="POST" class="d-inline">
                     @csrf
                     @method('DELETE')
@@ -36,6 +49,7 @@
                         Delete
                     </button>
                 </form>
+                @endcan
             </div>
         </div>
     </div>
