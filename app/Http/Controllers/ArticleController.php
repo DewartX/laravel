@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Article;  // ← ДОБАВЬ ЭТУ СТРОКУ!
+use App\Models\Article;
+use Illuminate\Support\Facades\Validator;
 
 class ArticleController extends Controller
 {
@@ -12,7 +13,7 @@ class ArticleController extends Controller
      */
     public function index()
     {
-        $articles = Article::all(); // Получаем все статьи из БД
+        $articles = Article::paginate(5);
         return view('articles.index', compact('articles'));
     }
 
@@ -21,7 +22,7 @@ class ArticleController extends Controller
      */
     public function create()
     {
-        //
+        return view('articles.create');
     }
 
     /**
@@ -29,7 +30,22 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // ВАЛИДАЦИЯ при создании
+        $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'author' => 'required|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        Article::create($request->all());
+        return redirect()->route('articles.index')
+            ->with('success', 'Article created successfully!');
     }
 
     /**
@@ -37,7 +53,8 @@ class ArticleController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $article = Article::findOrFail($id);
+        return view('articles.show', compact('article'));
     }
 
     /**
@@ -45,7 +62,8 @@ class ArticleController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $article = Article::findOrFail($id);
+        return view('articles.edit', compact('article'));
     }
 
     /**
@@ -53,7 +71,24 @@ class ArticleController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        // ВАЛИДАЦИЯ при редактировании
+        $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'author' => 'required|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $article = Article::findOrFail($id);
+        $article->update($request->all());
+        
+        return redirect()->route('articles.index')
+            ->with('success', 'Article updated successfully!');
     }
 
     /**
@@ -61,6 +96,10 @@ class ArticleController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $article = Article::findOrFail($id);
+        $article->delete();
+        
+        return redirect()->route('articles.index')
+            ->with('success', 'Article deleted successfully!');
     }
 }

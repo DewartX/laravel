@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Article extends Model
 {
     use HasFactory;
+
+    // Указываем какие поля можно массово заполнять
+    protected $fillable = [
+        'title',
+        'content', 
+        'author'
+    ];
 }
