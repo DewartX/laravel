@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Mail\NewArticleNotification;
 use Illuminate\Support\Facades\Mail;
 use App\Models\User;
+use App\Jobs\VeryLongJob;
 
 class ArticleController extends Controller
 {
@@ -46,19 +47,10 @@ class ArticleController extends Controller
             'author' => Auth::user()->name,
         ]);
 
-        // Отправка email модераторам
-        try {
-            $moderators = User::where('role_id', 1)->get();
-            
-            foreach ($moderators as $moderator) {
-                Mail::to($moderator->email)->send(new NewArticleNotification($article));
-            }
-            
-            \Log::info("Email sent to moderators for new article: {$article->title}");
-            
-        } catch (\Exception $e) {
-            \Log::error('Email sending failed: ' . $e->getMessage());
-        }
+        // Отправка email модераторам (через очередь)
+        
+        VeryLongJob::dispatch($article);
+        \Log::info("VeryLongJob dispatched for article: {$article->title}");
 
         return redirect()->route('articles.index')
             ->with('success', 'Article created successfully! Email notification sent to moderators.');
