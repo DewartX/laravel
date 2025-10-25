@@ -10,6 +10,7 @@ use App\Mail\NewArticleNotification;
 use Illuminate\Support\Facades\Mail;
 use App\Models\User;
 use App\Jobs\VeryLongJob;
+use App\Events\NewArticleEvent;
 
 class ArticleController extends Controller
 {
@@ -47,8 +48,10 @@ class ArticleController extends Controller
             'author' => Auth::user()->name,
         ]);
 
-        // Отправка email модераторам (через очередь)
-        
+        //Lab11: Отправка события для Pusher
+        broadcast(new NewArticleEvent($article));
+
+        // Lab10: Отправка email через очередь
         VeryLongJob::dispatch($article);
         \Log::info("VeryLongJob dispatched for article: {$article->title}");
 

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    @vite(['resources/js/app.js'])
     <title>@yield('title', 'News')</title>
     <!-- Required meta tags -->
     <meta charset="utf-8">
@@ -66,6 +67,9 @@
   </header>
 
   <main>
+    <!-- Vue приложение для уведомлений -->
+    <div id="app"></div>
+
     <div class="container">
         @yield('content')
     </div>
