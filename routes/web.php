@@ -63,3 +63,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // Публичные routes (доступны без авторизации)
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
+
+use App\Mail\NewArticleNotification;
+use App\Models\Article;
+

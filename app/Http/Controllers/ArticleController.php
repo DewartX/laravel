@@ -5,32 +5,25 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Article;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
+use App\Mail\NewArticleNotification;
+use Illuminate\Support\Facades\Mail;
+use App\Models\User;
 
 class ArticleController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         $articles = Article::paginate(5);
         return view('articles.index', compact('articles'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $this->authorize('create', Article::class);
         return view('articles.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $this->authorize('create', Article::class);
@@ -46,28 +39,37 @@ class ArticleController extends Controller
                 ->withInput();
         }
 
-        Article::create([
+        // Создаем статью
+        $article = Article::create([
             'title' => $request->title,
             'content' => $request->content,
             'author' => Auth::user()->name,
         ]);
 
+        // Отправка email модераторам
+        try {
+            $moderators = User::where('role_id', 1)->get();
+            
+            foreach ($moderators as $moderator) {
+                Mail::to($moderator->email)->send(new NewArticleNotification($article));
+            }
+            
+            \Log::info("Email sent to moderators for new article: {$article->title}");
+            
+        } catch (\Exception $e) {
+            \Log::error('Email sending failed: ' . $e->getMessage());
+        }
+
         return redirect()->route('articles.index')
-            ->with('success', 'Article created successfully!');
+            ->with('success', 'Article created successfully! Email notification sent to moderators.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         $article = Article::findOrFail($id);
         return view('articles.show', compact('article'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $article = Article::findOrFail($id);
@@ -75,9 +77,6 @@ class ArticleController extends Controller
         return view('articles.edit', compact('article'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         $article = Article::findOrFail($id);
@@ -101,9 +100,6 @@ class ArticleController extends Controller
             ->with('success', 'Article updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
         $article = Article::findOrFail($id);
